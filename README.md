@@ -10,6 +10,8 @@ StageLanes changes only how the highway looks. Timing, input, scoring and notes 
 1. Put a PNG or JPG in the `Custom Highways` folder, inside your STAGE TOUR folder.
 2. In a song, press **F6** until it appears.
 
+> **No `Custom Highways` folder?** It is not in the ZIP. The mod creates it the first time you start the game with StageLanes installed. You can also make it yourself, with exactly that name, next to the `BepInEx` folder.
+
 The file name becomes the highway's name. Pictures can be added while the game is running. The mod darkens each one so notes stay readable, matches the edge lights to its colors, turns sideways phone photos upright and hides the seam where it repeats. Tall pictures work best, for example 1080 x 1920.
 
 ![A picture of butterflies and flowers used as a highway](docs/custom-picture.jpg)
@@ -42,7 +44,7 @@ The file name becomes the highway's name. Pictures can be added while the game i
 1. Install [BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) and run the game once, then close it.
 2. Download `StageLanes-0.7.0.zip` from the [latest release](https://github.com/dexilibritor/StageLanes/releases/latest).
 3. Extract it into your STAGE TOUR folder, the one that already contains a `BepInEx` folder.
-4. Start the game through Steam and press **F6** in a song. The `Custom Highways` folder is created on the first launch.
+4. Start the game through Steam and press **F6** in a song. The first launch also creates the `Custom Highways` folder, which is not in the ZIP.
 
 To update, extract the new version over the old one. To use your own build, replace `HighwayThemeEngine.dll` in `BepInEx\plugins\StageTourHighwayThemes`.
 
