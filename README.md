@@ -2,17 +2,19 @@
 
 **Custom highway themes for STAGE TOUR** on Steam (Windows). Four polished highways are built in, and any picture you drop into a folder becomes one too.
 
-![The four built-in highways](docs/themes.jpg)
+![Midnight Slate during a song](docs/midnight-slate-stage.jpg)
 
-*Mock-ups made with the mod's own surfaces and lighting values, not game screenshots.*
-
-StageLanes changes only how the highway looks. Timing, input, scoring and notes are untouched, and so is the stage behind it. This is an unofficial mod, not affiliated with or endorsed by RedOctane Games. This repository contains no game files.
+StageLanes changes only how the highway looks. Timing, input, scoring and notes are untouched, and so is the stage behind it. This is an unofficial mod, not affiliated with or endorsed by RedOctane Games. This repository contains no game files. Screenshots show STAGE TOUR, which belongs to its owners.
 
 ## Add your own highway
 1. Put a PNG or JPG in the `Custom Highways` folder, inside your STAGE TOUR folder.
 2. In a song, press **F6** until it appears.
 
 The file name becomes the highway's name. Pictures can be added while the game is running. The mod darkens each one so notes stay readable, matches the edge lights to its colors, turns sideways phone photos upright and hides the seam where it repeats. Tall pictures work best, for example 1080 x 1920.
+
+![A picture of butterflies and flowers used as a highway](docs/custom-picture.jpg)
+
+*One picture dropped into the folder. The mod did the rest.*
 
 ## Built-in highways
 | Name | Look |
@@ -22,6 +24,13 @@ The file name becomes the highway's name. Pictures can be added while the game i
 | Cinematic | Black anodized metal, warm on one side and teal on the other |
 | Night Drive Soft | Midnight blue anodized metal with streaming amber lights |
 | Original | The game's own highway |
+
+| | |
+|---|---|
+| ![Midnight Slate](docs/midnight-slate.jpg) **Midnight Slate** | ![Sunset Drive Soft](docs/sunset-drive-soft.jpg) **Sunset Drive Soft** |
+| ![Cinematic](docs/cinematic.jpg) **Cinematic** | ![Night Drive Soft](docs/night-drive-soft.jpg) **Night Drive Soft** |
+
+*All screenshots were taken in the game, together with [Stage Tour Visuals](https://github.com/dexilibritor/StageTourVisuals), which adds the note colors, buttons and flames.*
 
 ## Requirements
 - BepInEx 6 IL2CPP (developed against build 793)
@@ -95,7 +104,7 @@ For a new version, update the number in `src/Plugin.cs` and add an entry to `CHA
 
 ## Known limits
 - The longer top fade is used only when one highway is on screen.
-- Picture handling is covered by automated tests, but has had little testing in the game so far.
+- Custom pictures are new in 0.7.0. If one looks wrong, please open an issue and attach the picture.
 
 ## Credits
 On-screen names use letters from [Open Sans](https://github.com/googlefonts/opensans), under the license in `assets`.
