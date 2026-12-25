@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace HighwayThemeEngine
 {
-    [BepInPlugin(Id, "Highway Theme Engine", "0.7.0")]
+    [BepInPlugin(Id, "Highway Theme Engine", "0.8.0")]
     public class Plugin : BasePlugin
     {
         public const string Id = "local.stagetour.highwaythemes";
@@ -40,10 +40,13 @@ namespace HighwayThemeEngine
         static ConfigEntry<bool> _on, _reduce, _hideVisuals, _live; static ConfigEntry<string> _theme, _saveAs, _favorites, _nextKey, _previousKey, _reloadKey; static ConfigEntry<bool> _showName;
         static readonly Dictionary<string, ConfigEntry<bool>> Modules = new Dictionary<string, ConfigEntry<bool>>();
         static ConfigEntry<float> _glow, _motion, _reflection, _hitLine, _detail, _topFade; static ConfigEntry<bool> _smooth; static ConfigEntry<float> _viewSheen, _pictureLight; static ConfigEntry<string> _sheenKey; static float _sheenWas = 1; static ConfigEntry<bool> _photos; static float _photoAt = -1;
+        static ConfigEntry<bool> _neonOn; static ConfigEntry<string> _neonLeft, _neonRight, _neonMove, _neonKey; static ConfigEntry<float> _neonLight, _neonSize, _neonSpeed;
         static readonly List<ConfigEntry<string>> Overrides = new List<ConfigEntry<string>>(); static readonly List<string> OverrideIds = new List<string>();
         static readonly Dictionary<IntPtr, Rig> Rigs = new Dictionary<IntPtr, Rig>();
         static Look _look; static int _version; static float _nextPoll; static long _stamp; static int _frame = -1; static Keys _keys;
 
+        /// <summary>Null = off.</summary>
+        internal static NeonLook Neon { get; private set; }
         internal static Look Look => _look;
         internal static Library Lib => _lib;
         internal static bool Enabled => _on.Value;
@@ -115,6 +118,15 @@ namespace HighwayThemeEngine
             _reduce = f.Bind("Safety", "ReduceMotion", false, "true = no movement or pulsing in any theme.");
             _hideVisuals = f.Bind("Compatibility", "ReplaceVisualsEdgeLights", true, "When a theme has edge lights, hide the ones from Stage Tour Visuals so they do not overlap.");
             _photos = f.Bind("Diagnostics", "Photos", false, "Saves one screenshot per theme to BepInEx/HighwayThemePhotos about 2 seconds after it appears. For testing themes.");
+            const string neon = "Neon Tubes", how = " A name, #RRGGBB, or several separated by commas, for example Pink, Purple, Blue. Names: ";
+            _neonOn = f.Bind(neon, "Enabled", false, "true = a bright neon tube along the left and right rail, on every highway. false = off.");
+            _neonKey = f.Bind(neon, "ToggleKey", "F8", "Switches the tubes on and off during a song. Blank = no key.");
+            _neonLeft = f.Bind(neon, "LeftColor", "Cyan", "Color of the left tube." + how + Palette.Names + ". Rainbow = all colors. Match = the highway's own edge color. Blank = same as the right tube.");
+            _neonRight = f.Bind(neon, "RightColor", "Cyan", "Color of the right tube. Written the same way as LeftColor. Blank = same as the left tube.");
+            _neonLight = f.Bind(neon, "Brightness", 1f, "1 = as designed. From 0 to 2.");
+            _neonSize = f.Bind(neon, "Thickness", 1f, "1 = as designed, 0.5 = slim, 2 = thick. From 0.3 to 3.");
+            _neonMove = f.Bind(neon, "Movement", "None", "None = steady. Flow = light runs toward you. Pulse = brighter on the beat. ColorShift = changes slowly from color to color; with one color per side, the two sides trade colors.");
+            _neonSpeed = f.Bind(neon, "Speed", 1f, "Speed of Flow and ColorShift. 1 = as designed. From 0.1 to 4.");
             foreach (var s in Registry.All)
             {
                 string kind = s.Kind == Kind.Color ? " #RRGGBB." : s.Kind == Kind.Switch ? " true or false." : s.Kind == Kind.Choice ? " " + string.Join(", ", s.Choices) + "." : s.Kind == Kind.Number ? FormattableString.Invariant($" {s.Min} to {s.Max}.") : "";
@@ -150,10 +162,10 @@ namespace HighwayThemeEngine
                 if (file) _file.Reload();
                 _lib.Scan(); _look = _lib.Resolve(_theme.Value, Mine());
                 foreach (var n in _lib.Notes) Plugin.L.LogWarning(n); foreach (var n in _look.Notes) Plugin.L.LogWarning(n);
-                Save();
+                Save(); Neon = _neonOn.Value ? Tubes() : null;
             }
             catch (Exception e) { Plugin.L.LogError("Settings could not be read; keeping the last ones. " + e.Message); _look ??= new Look(); }
-            _version++; Announce = false; Caption = null; _photoAt = Time.unscaledTime + 1.5f; _stamp = Stamp(); _keys = new Keys(_nextKey.Value, _previousKey.Value, _reloadKey.Value, _sheenKey.Value);
+            _version++; Announce = false; Caption = null; _photoAt = Time.unscaledTime + 1.5f; _stamp = Stamp(); _keys = new Keys(_nextKey.Value, _previousKey.Value, _reloadKey.Value, _sheenKey.Value, _neonKey.Value);
         }
 
         static void Save()
@@ -181,6 +193,18 @@ namespace HighwayThemeEngine
             Load(false); Announce = _showName.Value; Caption = _viewSheen.Value > 0 ? "Sheen on" : "Sheen off"; Plugin.L.LogInfo(Caption);
         }
 
+        static NeonLook Tubes()
+        {
+            var move = _neonMove.Value.Trim().Replace(" ", ""); if (move.Length == 0) move = "None";
+            if (!Array.Exists(NeonLook.Movements, m => m.Equals(move, StringComparison.OrdinalIgnoreCase))) { Plugin.L.LogWarning($"Neon movement '{move}' is not known; using None. Choose from: {string.Join(", ", NeonLook.Movements)}."); move = "None"; }
+            return new NeonLook { Left = _neonLeft.Value, Right = _neonRight.Value, Brightness = _neonLight.Value, Thickness = _neonSize.Value, Speed = _neonSpeed.Value, Movement = move };
+        }
+
+        static void ToggleNeon()
+        {
+            _neonOn.Value = !_neonOn.Value; Load(false); Announce = _showName.Value; Caption = _neonOn.Value ? "Neon on" : "Neon off"; Plugin.L.LogInfo(Caption);
+        }
+
         static void Photo()
         {
             _photoAt = -1;
@@ -196,7 +220,7 @@ namespace HighwayThemeEngine
         static void Shared()
         {
             if (Time.frameCount == _frame) return; _frame = Time.frameCount;
-            if (_keys != null) { if (_keys.Next()) Switch(1); else if (_keys.Previous()) Switch(-1); else if (_keys.Sheen()) ToggleSheen(); else if (_keys.Reload()) { Load(true); Plugin.L.LogInfo("Reloaded; theme: " + _look.Name); } }
+            if (_keys != null) { if (_keys.Next()) Switch(1); else if (_keys.Previous()) Switch(-1); else if (_keys.Sheen()) ToggleSheen(); else if (_keys.Neon()) ToggleNeon(); else if (_keys.Reload()) { Load(true); Plugin.L.LogInfo("Reloaded; theme: " + _look.Name); } }
             if (_unmarkAt > 0 && Time.unscaledTime >= _unmarkAt) Mark(false);
             if (_photos.Value && _photoAt > 0 && Time.unscaledTime >= _photoAt) Photo();
             float now = Time.unscaledTime; if (!_live.Value || now < _nextPoll) return; _nextPoll = now + 1f;
@@ -232,8 +256,8 @@ namespace HighwayThemeEngine
 
     internal sealed class Keys
     {
-        readonly UnityEngine.InputSystem.Key _next, _previous, _reload, _sheen; bool _ok = true;
-        internal Keys(string next, string previous, string reload, string sheen) { _sheen = Parse(sheen); _next = Parse(next); _previous = Parse(previous); _reload = Parse(reload); }
+        readonly UnityEngine.InputSystem.Key _next, _previous, _reload, _sheen, _neon; bool _ok = true;
+        internal Keys(string next, string previous, string reload, string sheen, string neon) { _neon = Parse(neon); _sheen = Parse(sheen); _next = Parse(next); _previous = Parse(previous); _reload = Parse(reload); }
         static UnityEngine.InputSystem.Key Parse(string s)
         {
             if (string.IsNullOrWhiteSpace(s)) return UnityEngine.InputSystem.Key.None;
@@ -249,6 +273,7 @@ namespace HighwayThemeEngine
         internal bool Next() => Down(_next);
         internal bool Previous() => Down(_previous);
         internal bool Sheen() => Down(_sheen);
+        internal bool Neon() => Down(_neon);
         internal bool Reload() => Down(_reload);
     }
 }

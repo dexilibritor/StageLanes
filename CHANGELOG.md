@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.8.0
+- New: neon tubes along the left and right side of the highway. F8 turns them on or off; they are off by default.
+- Each side has its own color: 20 color names, exact colors such as `#FF2896`, several colors that blend along the tube, `Rainbow`, or `Match` for the highway's own edge color.
+- The tubes can stay steady, flow toward you, pulse with the beat or shift between colors.
+- Brightness, thickness, speed and the key can be changed in the settings.
+- Works on every highway, including Original and your own pictures.
+
 ## 0.7.0
 - First version in this repository.
 - Any PNG or JPG in the `Custom Highways` folder becomes a highway.

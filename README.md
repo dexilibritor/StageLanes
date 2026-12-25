@@ -1,6 +1,6 @@
 # StageLanes
 
-**Custom highway themes for STAGE TOUR** on Steam (Windows). Four polished highways are built in, and any picture you drop into a folder becomes one too.
+**Custom highway themes for STAGE TOUR** on Steam (Windows). Four polished highways are built in, any picture you drop into a folder becomes one too, and neon tubes can light up both sides.
 
 ![Midnight Slate during a song](docs/midnight-slate-stage.jpg)
 
@@ -32,7 +32,43 @@ The file name becomes the highway's name. Pictures can be added while the game i
 | ![Midnight Slate](docs/midnight-slate.jpg) **Midnight Slate** | ![Sunset Drive Soft](docs/sunset-drive-soft.jpg) **Sunset Drive Soft** |
 | ![Cinematic](docs/cinematic.jpg) **Cinematic** | ![Night Drive Soft](docs/night-drive-soft.jpg) **Night Drive Soft** |
 
-*All screenshots were taken in the game, together with [Stage Tour Visuals](https://github.com/dexilibritor/StageTourVisuals), which adds the note colors, buttons and flames.*
+*These screenshots were taken in the game, together with [Stage Tour Visuals](https://github.com/dexilibritor/StageTourVisuals), which adds the note colors, buttons and flames.*
+
+## Neon tubes
+Press **F8** during a song to switch on a bright tube along each side. They work on every highway, including Original and your own pictures, and are off until you turn them on.
+
+![Neon tubes in six settings](docs/neon-tubes.jpg)
+
+*A preview drawn on a game screenshot, not screenshots of the tubes themselves.*
+
+Colors and movement are under `[Neon Tubes]` in `BepInEx\config\local.stagetour.highwaythemes.cfg`. For example:
+
+```
+[Neon Tubes]
+Enabled = true
+LeftColor = Pink, Purple, Blue
+RightColor = Cyan
+Movement = Flow
+```
+
+| Setting | What it does |
+|---|---|
+| `Enabled` | The tubes on or off. F8 changes this too. |
+| `ToggleKey` | The key that switches them. Blank = no key. |
+| `LeftColor`, `RightColor` | The color of each side, see below. Blank = same as the other side. |
+| `Brightness` | 0 to 2. 1 = as designed |
+| `Thickness` | 0.3 to 3. 0.5 = slim, 2 = thick |
+| `Movement` | `None` = steady, `Flow` = light runs toward you, `Pulse` = brighter on the beat, `ColorShift` = changes slowly from color to color |
+| `Speed` | Speed of `Flow` and `ColorShift`, 0.1 to 4 |
+
+**A color can be**
+- a name: Red, Orange, Amber, Gold, Yellow, Lime, Green, Mint, Teal, Cyan, Ice, Blue, Indigo, Purple, Violet, Magenta, Pink, Hot Pink, Warm White or White
+- an exact color, such as `#FF2896`
+- several colors separated by commas, such as `Pink, Purple, Blue`. They blend along the tube.
+- `Rainbow` for all colors
+- `Match` for the highway's own edge color
+
+While the tubes are on, the soft light at the edges of the board takes their color.
 
 ## Requirements
 - BepInEx 6 IL2CPP (developed against build 793)
@@ -42,7 +78,7 @@ The file name becomes the highway's name. Pictures can be added while the game i
 
 ## Install
 1. Install [BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) and run the game once, then close it.
-2. Download `StageLanes-0.7.0.zip` from the [latest release](https://github.com/dexilibritor/StageLanes/releases/latest).
+2. Download the StageLanes ZIP from the [latest release](https://github.com/dexilibritor/StageLanes/releases/latest).
 3. Extract it into your STAGE TOUR folder, the one that already contains a `BepInEx` folder.
 4. Start the game through Steam and press **F6** in a song. The first launch also creates the `Custom Highways` folder, which is not in the ZIP.
 
@@ -55,6 +91,7 @@ To update, extract the new version over the old one. To use your own build, repl
 |---|---|
 | F6 / F4 | Next / previous highway. Your choice is remembered. |
 | F7 | Soft sheen toward the far end, on or off |
+| F8 | Neon tubes on or off |
 | F5 | Read settings and theme files again |
 
 All keys can be changed in the settings.
@@ -65,6 +102,7 @@ Edit `BepInEx\config\local.stagetour.highwaythemes.cfg`, created on the first la
 | Setting | What it does |
 |---|---|
 | `Theme` | The highway in use |
+| `[Neon Tubes]` | See [Neon tubes](#neon-tubes) |
 | `Favorites` | Built-in highways the keys switch between. Blank = all. Your pictures are always included. |
 | `PictureBrightness` | Brightness of your own pictures |
 | `ReflectionIntensity` | Overall shine. 0 = matte |
@@ -96,6 +134,8 @@ dotnet run --project tests
 | `src/Themes.cs` | Theme files, the list of theme settings and the picture folder |
 | `src/Picture.cs` | Turns any picture into a board: brightness, colors, seam |
 | `src/Rig.cs` | Applies a theme to a highway and undoes it afterwards |
+| `src/Neon.cs` | Draws and animates the neon tubes |
+| `src/Palette.cs` | Reads color names and color lists |
 | `src/Polish.cs` | Reflections, smooth shading and the top fade |
 | `src/Art.cs` | Paints the board image and small light textures |
 | `assets/` | Built-in themes, surfaces and guides |

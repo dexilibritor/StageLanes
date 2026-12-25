@@ -17,7 +17,7 @@ static class Tests
         System.Globalization.CultureInfo.CurrentCulture = new System.Globalization.CultureInfo("de-DE");      // decimals must not depend on the system language
         string themes = Path.Combine(args.Length > 0 ? args[0] : ".", "assets", "Themes"), dir = Path.Combine(Path.GetTempPath(), "StageLanesTests"), mine = Path.Combine(dir, "mine"), pics = Path.Combine(dir, "pics");
         if (Directory.Exists(dir)) Directory.Delete(dir, true); Directory.CreateDirectory(Path.Combine(mine, "Textures")); Directory.CreateDirectory(pics);
-        Themes(themes, mine); Pictures(themes, mine, pics); Preparation(); Directory.Delete(dir, true);
+        Themes(themes, mine); Pictures(themes, mine, pics); Preparation(); Neon(); Directory.Delete(dir, true);
         Console.WriteLine(_bad == 0 ? "ALL PASS" : _bad + " FAILED"); return _bad;
     }
 
@@ -35,6 +35,15 @@ static class Tests
         File.WriteAllText(Path.Combine(mine, "s.cfg"), Library.Write(m, "Saved")); l.Scan(); var s = l.Resolve("Saved", Over()); Is("saved theme reads back", s.Notes.Count == 0 && s.Values.Count == m.Values.Count && s.Values.All(v => m.Values[v.Key] == v.Value));
         var pick = l.Pick(" night drive soft, Nope,Cinematic ,cinematic", out var missing); Is("favorites keep their order", string.Join("|", pick) == "Night Drive Soft|Cinematic" && missing.Count == 1);
         Is("next and previous wrap around", Library.Step(pick, "Cinematic", 1) == "Night Drive Soft" && Library.Step(pick, "Night Drive Soft", -1) == "Cinematic");
+    }
+
+    static void Neon()
+    {
+        Rgb.TryParse("#123456", out var own); var notes = new List<string>(); string Read(string s) { notes.Clear(); return string.Join(" ", Palette.Read(s, own, notes).Select(Palette.Hex)); }
+        Is("neon: name, any case", Read("cYaN") == "#00C8FF" && notes.Count == 0); Is("neon: hex", Read(" #a1B2c3 ") == "#A1B2C3"); Is("neon: names with and without spaces", Read("Hot Pink, hotpink, warm-white") == "#FF2896 #FF2896 #FFE3BF");
+        Is("neon: list keeps its order", Read("Pink, #000000 ,Blue,") == "#FF4FA0 #000000 #1F5BFF" && notes.Count == 0); Is("neon: match", Read("Match") == "#123456"); Is("neon: rainbow", Read("Rainbow").Split(' ').Length == 8);
+        Is("neon: typo is skipped and reported", Read("Bleu, Red") == "#FF1E2D" && notes.Count == 1); Is("neon: nothing usable gives cyan", Read("") == "#00C8FF" && Read("x") == "#00C8FF"); Is("neon: long lists are cut", Read("Rainbow, Rainbow").Split(' ').Length == 12 && notes.Count == 1);
+        foreach (var n in Palette.Names.Split(", ")) if (Read(n) == "" || notes.Count > 0) Is("neon: " + n, false);
     }
 
     static void Pictures(string themes, string mine, string pics)

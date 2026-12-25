@@ -220,6 +220,26 @@ namespace HighwayThemeEngine
         // Comet: bright head toward the player, long tail behind it.
         internal static Texture2D Flow => _flow != null ? _flow : _flow = Make(128, 512, TextureWrapMode.Repeat, (u, v) =>
         { float head = Math.Min(1, v / .05f), tail = E(-v * 4.2f) * Math.Min(1, (1 - v) * 6); return Strip(u) * (.28f + .72f * head * tail); });
+        /// <summary>Neon tube seen from above: white-hot middle, colored glass, soft glow. Colors follow each other along the tube and wrap around.</summary>
+        internal static Texture2D Tube(List<Rgb> colors, float radius, bool comet)
+        {
+            int w = 192, n = colors.Count, h = comet ? 256 : n == 1 ? 4 : 256; var px = new Color[w * h];
+            for (int y = 0; y < h; y++)
+            {
+                float v = (y + .5f) / h, at = v * n - .5f; int i = (int)Math.Floor(at); float q = at - i; q = q * q * (3 - 2 * q); var a = colors[(i + n) % n]; var b = colors[(i + 1) % n];
+                float r = Rig.Lin(a.R) + (Rig.Lin(b.R) - Rig.Lin(a.R)) * q, g = Rig.Lin(a.G) + (Rig.Lin(b.G) - Rig.Lin(a.G)) * q, bl = Rig.Lin(a.B) + (Rig.Lin(b.B) - Rig.Lin(a.B)) * q;
+                float level = comet ? .5f + .5f * Math.Min(1, v / .05f) * E(-v * 2.4f) * Math.Min(1, (1 - v) * 6) : 1;
+                for (int x = 0; x < w; x++)
+                {
+                    float d = Math.Abs((x + .5f) / w - .5f) * 2, o = d / radius, core = .85f * Mathf.Clamp01((.42f - o) / .3f + .5f), body = Mathf.Clamp01((1 - o) / .18f + .5f);
+                    float glow = (.5f * E(-Math.Pow(o / 1.9f, 2)) + .12f * E(-o / 3.2f)) * Math.Min(1, (1 - d) * 3), alpha = glow + (1 - glow) * body;
+                    px[y * w + x] = new Color(r + (.8f + .2f * r - r) * core, g + (.8f + .2f * g - g) * core, bl + (.8f + .2f * bl - bl) * core, alpha * level);
+                }
+            }
+            var t = new Texture2D(w, h, TextureFormat.RGBAHalf, true, true) { wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8, hideFlags = HideFlags.HideAndDontSave };
+            t.SetPixels(new Il2CppStructArray<Color>(px)); t.Apply(true, false); return t;
+        }
+
         static float Cos2(float x) { float c = (float)Math.Cos(Mathf.Clamp(x, -1, 1) * Math.PI / 2); return c * c; }
         // One broad pool of light: fades to nothing on every side, so it never shows an outline.
         internal static Texture2D Sheen => _sheen != null ? _sheen : _sheen = Fine(64, 128, TextureWrapMode.Clamp, (u, v) => Cos2((u - .5f) * 2) * Cos2((v - .5f) * 2));

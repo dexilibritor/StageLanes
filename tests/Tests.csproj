@@ -6,6 +6,6 @@
     <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
   <ItemGroup>
-    <Compile Include="Tests.cs;../src/Themes.cs;../src/Picture.cs" />
+    <Compile Include="Tests.cs;../src/Themes.cs;../src/Picture.cs;../src/Palette.cs" />
   </ItemGroup>
 </Project>

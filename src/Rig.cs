@@ -15,7 +15,7 @@ namespace HighwayThemeEngine
         readonly MeshRenderer _board; readonly List<MeshRenderer> _rails = new List<MeshRenderer>(); readonly Material _pristine; readonly float _half; readonly int _lanes;
         int _version = -1, _wait = 2; bool _stopped; double _last; Beats _beats;
         Look _k; Material _boardMat, _left, _right, _sweep; float _boardGain, _streak, _kick, _pulse, _power, _nextHud; int _hits = -1;
-        static Material _light; Polish _polish; internal Highway H => _h; internal int Lanes => _lanes; internal float Half => _half; internal Transform BoardAt => _board != null ? _board.transform : null;
+        static Material _light; Polish _polish; Neon _neon; internal Highway H => _h; internal int Lanes => _lanes; internal float Half => _half; internal Transform BoardAt => _board != null ? _board.transform : null;
 
         internal static bool Supported(Highway h)
         { string n = h.gameObject.name; return n.StartsWith("Highway2_", StringComparison.Ordinal) && !n.Contains("Calibration") && h.transform.Find("Physical/Highway") != null; }
@@ -46,7 +46,7 @@ namespace HighwayThemeEngine
         {
             for (int i = _undo.Count - 1; i >= 0; i--) { try { _undo[i](); } catch (Exception e) { Plugin.L.LogWarning("Undo step skipped: " + e.Message); } }
             _undo.Clear(); foreach (var o in _own) if (o != null) UnityEngine.Object.Destroy(o); _own.Clear();
-            _polish = null; _label = null; _k = null; _boardMat = _left = _right = _sweep = null;
+            _polish = null; _neon = null; _label = null; _k = null; _boardMat = _left = _right = _sweep = null;
         }
 
         void Part(string name, bool used, Action a)
@@ -72,6 +72,13 @@ namespace HighwayThemeEngine
                     Plugin.L.LogInfo(FormattableString.Invariant($"Picture '{k.Name}': {pw}x{ph}, repeats {repeat}, brightness {light:0.###}, edges {left} {right}."));
                 }
                 catch (Exception e) { trouble = "Picture not readable"; k.Values.Remove("Board.Texture"); Plugin.L.LogWarning($"'{k.Name}' could not be used: {e.Message}"); }
+            Neon neon = null;
+            if (Engine.Neon != null)
+            {
+                neon = new Neon(Engine.Neon, k);
+                // The board next to a tube is lit in the tube's color.
+                if (k.On("EdgeLights.Enabled", false)) { k.Values["EdgeLights.LeftColor"] = Palette.Hex(neon.LeftColor); k.Values["EdgeLights.RightColor"] = Palette.Hex(neon.RightColor); }
+            }
             if (k.Values.Count > 0) Precision.Raise(_h);
             Part("Board", k.HasAny("Board") || (Painted(k) && k.On("Lines.Dividers", false)), Board);
             Part("Rails", k.HasAny("Rails"), Rails);
@@ -79,6 +86,7 @@ namespace HighwayThemeEngine
             Part("EdgeLights", k.On("EdgeLights.Enabled", false), Edges);
             Part("Sheen", k.Num("Sheen.Strength", 0) > 0, Sheen);
             Part("Reflections", k.Num("Reflections.Strength", 0) > 0 && Engine.Reflection > 0, () => _polish = new Polish(this, k));
+            if (neon != null) try { neon.Build(this, RailTop() + .008f); _neon = neon; } catch (Exception e) { Plugin.L.LogError($"Neon tubes are off for this song: {e.GetType().Name}: {e.Message}"); }
             if (k.Values.Count > 0 && Engine.TopFade > 0 && Engine.Highways <= 1) try { TopFade.Apply(_h, Engine.TopFade, _undo.Add, Own); } catch (Exception e) { Plugin.L.LogWarning("Using the game's own top fade: " + e.Message); }
             Atlas.Release();
             if (Engine.Announce || trouble != null) try { Label(trouble ?? Engine.Caption ?? k.Name); } catch (Exception e) { Plugin.L.LogWarning("Theme name not shown: " + e.Message); }
@@ -118,9 +126,11 @@ namespace HighwayThemeEngine
                 _undo.Add(() => { if (r != null) r.sharedMaterial = old; }); r.sharedMaterial = m;
             }
             if (!_k.Has("Rails.Trim")) return; var e = _k.Col("Rails.Trim", "#AEBBC6"); var line = new Color(e.R, e.G, e.B, .26f);
-            float top = .1f; if (_rails.Count > 0) top = _h.transform.InverseTransformPoint(_rails[0].bounds.max).y; top = Mathf.Clamp(top, .02f, .3f) + .006f;
+            float top = RailTop() + .006f;
             Strip(-_half - .050f, -_half - .024f, top, line); Strip(_half + .024f, _half + .050f, top, line);
         }
+
+        float RailTop() { float top = .1f; if (_rails.Count > 0) top = _h.transform.InverseTransformPoint(_rails[0].bounds.max).y; return Mathf.Clamp(top, .02f, .3f); }
 
         void Lines()
         {
@@ -217,6 +227,7 @@ namespace HighwayThemeEngine
             if (_sweep != null) _sweep.SetTextureOffset("_BaseMap", new Vector2(0, Frac(now * .3 * _k.Num("Animation.SheenSpeed", 1))));
             if (_label != null) FadeLabel();
             if (_polish != null) try { _polish.Tick(); } catch (Exception e) { _polish = null; Plugin.L.LogWarning("Reflections stay still for this song: " + e.Message); }
+            if (_neon != null) try { _neon.Tick(now, _pulse); } catch (Exception e) { _neon = null; Plugin.L.LogWarning("Neon tubes stay still for this song: " + e.Message); }
             if (_left == null) return;
 
             var l = _k.Col("EdgeLights.LeftColor", "#FFFFFF"); var r = _k.Has("EdgeLights.RightColor") ? _k.Col("EdgeLights.RightColor", "#FFFFFF") : l;
