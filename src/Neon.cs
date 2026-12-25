@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Il2CppInterop.Runtime.InteropTypes.Arrays;
 using UnityEngine;
 
 namespace HighwayThemeEngine
@@ -20,7 +21,15 @@ namespace HighwayThemeEngine
         readonly NeonLook _n; readonly Side _left, _right;
         internal Rgb LeftColor => _left.Colors[0]; internal Rgb RightColor => _right.Colors[0];
 
-        sealed class Side { internal List<Rgb> Colors; internal Material M; internal float Scale; }
+        sealed class Side { internal List<Rgb> Colors; internal Material M; internal Mesh Shape; internal float[] V; internal Il2CppStructArray<Vector2> Uv; internal float Hit, At;
+
+            /// <summary>Slides the colors along the tube. The game's light shader ignores a material's tiling and offset, so the mesh itself carries the position.</summary>
+            internal void Slide(float at)
+            {
+                At = at; for (int i = 0; i < V.Length; i++) { Uv[i * 2] = new Vector2(0, V[i] + at); Uv[i * 2 + 1] = new Vector2(1, V[i] + at); }
+                Shape.uv = Uv;
+            }
+        }
 
         internal Neon(NeonLook n, Look k)
         {
@@ -41,19 +50,19 @@ namespace HighwayThemeEngine
             foreach (var s in new[] { _left, _right })
             {
                 float t = Mathf.Clamp(_n.Thickness, .3f, 3), x = (s == _left ? -1 : 1) * (rig.Half + .03f + Radius * Math.Min(t, 1.5f)), w = Reach * t; int n = s.Colors.Count; bool comet = flow && n == 1;
-                const int cuts = 40; var p = new Vector3[(cuts + 1) * 2]; var uv = new Vector2[p.Length]; var tri = new int[cuts * 6];
+                const int cuts = 40; var p = new Vector3[(cuts + 1) * 2]; var uv = new Vector2[p.Length]; float scale = comet ? 3 : flow ? 2 : shift ? 0 : (n - 1f) / n; float Along(float z) => (flow ? (z - Near) / (Far - Near) : Up(z)) * scale;
+                s.V = new float[cuts + 1]; s.Hit = Along(0); var tri = new int[cuts * 6];
                 for (int i = 0; i <= cuts; i++)
                 {
                     // Short pieces near the player, where the picture changes fastest.
-                    float q = i / (float)cuts, z = Near + (Far - Near) * q * (.4f + .6f * q), v = flow ? (z - Near) / (Far - Near) : Up(z);
-                    p[i * 2] = new Vector3(x - w, top, z); p[i * 2 + 1] = new Vector3(x + w, top, z); uv[i * 2] = new Vector2(0, v); uv[i * 2 + 1] = new Vector2(1, v);
+                    float q = i / (float)cuts, z = Near + (Far - Near) * q * (.4f + .6f * q);
+                    p[i * 2] = new Vector3(x - w, top, z); p[i * 2 + 1] = new Vector3(x + w, top, z); s.V[i] = Along(z);
                     if (i < cuts) { int o = i * 6, c = i * 2; tri[o] = c; tri[o + 1] = c + 2; tri[o + 2] = c + 1; tri[o + 3] = c + 1; tri[o + 4] = c + 2; tri[o + 5] = c + 3; }
                 }
-                s.Scale = comet ? 3 : flow ? 2 : shift ? 0 : (n - 1f) / n;
-                var m = s.M = rig.Sheet(p, uv, tri, rig.Own(Art.Tube(s.Colors, Radius / Reach, comet)), s.Scale, out _);
+                var m = s.M = rig.Sheet(p, uv, tri, rig.Own(Art.Tube(s.Colors, Radius / Reach, comet)), 1, out s.Shape);
                 // Unlike light lying on the board, the tube is also visible where nothing is behind it.
                 m.SetFloat("_SrcBlendAlpha", 1); m.SetFloat("_DstBlendAlpha", 10); m.renderQueue = 2989;
-                m.SetTextureOffset("_BaseMap", new Vector2(0, .5f / n));
+                s.Uv = new Il2CppStructArray<Vector2>(p.Length); s.Slide(.5f / n);
             }
             Light(1);
         }
@@ -68,7 +77,15 @@ namespace HighwayThemeEngine
             if (_n.Moves("Pulse")) { Light(1 + motion * (-.5f + .8f * pulse)); return; }
             bool flow = _n.Moves("Flow"); if (!flow && !_n.Moves("ColorShift")) return;
             foreach (var s in new[] { _left, _right })
-            { int n = s.Colors.Count; double at = flow ? t * (n == 1 ? .9 : .25) : t / (4.0 * n); s.M.SetTextureOffset("_BaseMap", new Vector2(0, (float)(at - Math.Floor(at)) + .5f / n)); }
+            { int n = s.Colors.Count; double at = flow ? t * (n == 1 ? .9 : .25) : t / (4.0 * n); s.Slide((float)(at - Math.Floor(at)) + .5f / n); }
+        }
+
+        /// <summary>The colors at the buttons right now, for the glow on the board beside each tube.</summary>
+        internal Rgb LeftNow => Now(_left); internal Rgb RightNow => Now(_right);
+        static Rgb Now(Side s)
+        {
+            int n = s.Colors.Count; if (n == 1) return s.Colors[0];
+            float x = (s.Hit + s.At) * n - .5f; int i = (int)Math.Floor(x); float q = x - i; q = q * q * (3 - 2 * q); return Rig.Mix(s.Colors[(i % n + n) % n], s.Colors[((i + 1) % n + n) % n], q);
         }
 
         void Light(float k)

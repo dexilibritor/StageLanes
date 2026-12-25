@@ -24,7 +24,7 @@ The file name becomes the highway's name. Pictures can be added while the game i
 | Midnight Slate | Polished obsidian with water droplets and cool edge lights |
 | Sunset Drive Soft | Dark plum glass with edges drifting between orange and pink |
 | Cinematic | Black anodized metal, warm on one side and teal on the other |
-| Night Drive Soft | Midnight blue anodized metal with streaming amber lights |
+| Night Drive Soft | Midnight blue anodized metal with amber edge lights |
 | Original | The game's own highway |
 
 | | |
@@ -59,7 +59,7 @@ Movement = Flow
 | `Brightness` | 0 to 2. 1 = as designed |
 | `Thickness` | 0.3 to 3. 0.5 = slim, 2 = thick |
 | `Movement` | `None` = steady, `Flow` = light runs toward you, `Pulse` = brighter on the beat, `ColorShift` = changes slowly from color to color |
-| `Speed` | Speed of `Flow` and `ColorShift`, 0.1 to 4 |
+| `Speed` | Speed of `Flow` and `ColorShift`, 0.1 to 4. 1 = as designed, higher = faster |
 
 **A color can be**
 - a name: Red, Orange, Amber, Gold, Yellow, Lime, Green, Mint, Teal, Cyan, Ice, Blue, Indigo, Purple, Violet, Magenta, Pink, Hot Pink, Warm White or White
@@ -146,6 +146,7 @@ The mod was first called Highway Theme Engine. Its files, plugin folder and sett
 For a new version, update the number in `src/Plugin.cs` and add an entry to `CHANGELOG.md`.
 
 ## Known limits
+- In theme files, the `Flow` movement of the soft edge lights and the `Sweep` movement of the sheen do not move yet. Neon tubes are not affected.
 - The longer top fade is used only when one highway is on screen.
 - Custom pictures are new in 0.7.0. If one looks wrong, please open an issue and attach the picture.
 

@@ -231,6 +231,7 @@ namespace HighwayThemeEngine
             if (_left == null) return;
 
             var l = _k.Col("EdgeLights.LeftColor", "#FFFFFF"); var r = _k.Has("EdgeLights.RightColor") ? _k.Col("EdgeLights.RightColor", "#FFFFFF") : l;
+            if (_neon != null) { l = _neon.LeftNow; r = _neon.RightNow; }
             float level = _k.Num("EdgeLights.Intensity", .8f), speed = _k.Num("Animation.EdgeSpeed", 1), rs = on ? _k.Num("Animation.ReactToStreak", .3f) : 0, rh = on ? _k.Num("Animation.ReactToHits", .2f) * Math.Min(1, motion) : 0;
             level *= 1 - .45f * rs + .75f * rs * _streak;
             if (motion > 0)

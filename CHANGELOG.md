@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.1
+- Fixed: `Flow` and `ColorShift` did not move the colors of the neon tubes.
+- Fixed: blends of several colors could show the wrong colors at the ends of a tube.
+- The glow on the board beside each tube now follows the tube's changing color.
+
 ## 0.8.0
 - New: neon tubes along the left and right side of the highway. F8 turns them on or off; they are off by default.
 - Each side has its own color: 20 color names, exact colors such as `#FF2896`, several colors that blend along the tube, `Rainbow`, or `Match` for the highway's own edge color.

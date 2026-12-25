@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace HighwayThemeEngine
 {
-    [BepInPlugin(Id, "Highway Theme Engine", "0.8.0")]
+    [BepInPlugin(Id, "Highway Theme Engine", "0.8.1")]
     public class Plugin : BasePlugin
     {
         public const string Id = "local.stagetour.highwaythemes";
