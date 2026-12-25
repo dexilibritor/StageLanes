@@ -39,11 +39,12 @@ The file name becomes the highway's name. Pictures can be added while the game i
 - Offline use is recommended. The game has a file-integrity check whose scope is unknown, and this mod does not touch it.
 
 ## Install
-There is no download yet, so [build it](#build) first. Then, with the game closed:
+1. Install [BepInEx 6 IL2CPP](https://builds.bepinex.dev/projects/bepinex_be) and run the game once, then close it.
+2. Download `StageLanes-0.7.0.zip` from the [latest release](https://github.com/dexilibritor/StageLanes/releases/latest).
+3. Extract it into your STAGE TOUR folder, the one that already contains a `BepInEx` folder.
+4. Start the game through Steam and press **F6** in a song. The `Custom Highways` folder is created on the first launch.
 
-1. Create `STAGE TOUR\BepInEx\plugins\StageTourHighwayThemes\`.
-2. Copy in `HighwayThemeEngine.dll` and the `Themes` and `Textures` folders from `assets`.
-3. Start the game through Steam. The `Custom Highways` folder is created on the first launch.
+To update, extract the new version over the old one. To use your own build, replace `HighwayThemeEngine.dll` in `BepInEx\plugins\StageTourHighwayThemes`.
 
 **Uninstall:** delete that plugin folder, `Custom Highways`, `BepInEx\config\HighwayThemes` and `BepInEx\config\local.stagetour.highwaythemes.cfg`.
 
