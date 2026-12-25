@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <AssemblyName>HighwayThemeEngine</AssemblyName>
+    <RootNamespace>HighwayThemeEngine</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <GenerateAssemblyInfo>false</GenerateAssemblyInfo>
+    <Nullable>disable</Nullable>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <EnableDefaultItems>false</EnableDefaultItems>
+    <!-- Your Stage Tour folder. Override with: dotnet build StageLanes.csproj -c Release -p:GameDir="D:\path\STAGE TOUR" -->
+    <GameDir Condition="'$(GameDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\STAGE TOUR</GameDir>
+    <Core>$(GameDir)/BepInEx/core</Core>
+    <Interop>$(GameDir)/BepInEx/interop</Interop>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <EmbeddedResource Include="assets/font.bin" LogicalName="font.bin" />
+    <EmbeddedResource Include="assets/HOW TO ADD YOUR OWN.txt" LogicalName="howto.txt" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="$(Core)/BepInEx.Core.dll;$(Core)/BepInEx.Unity.IL2CPP.dll;$(Core)/BepInEx.Unity.Common.dll;$(Core)/0Harmony.dll;$(Core)/Il2CppInterop.Runtime.dll;$(Core)/Il2CppInterop.Common.dll" Private="false" />
+    <Reference Include="$(Interop)/Il2Cppmscorlib.dll;$(Interop)/Il2CppSystem.dll;$(Interop)/Il2CppSystem.Core.dll;$(Interop)/UnityEngine.dll;$(Interop)/UnityEngine.CoreModule.dll;$(Interop)/UnityEngine.ImageConversionModule.dll;$(Interop)/UnityEngine.ScreenCaptureModule.dll;$(Interop)/UnityEngine.UI.dll;$(Interop)/Unity.InputSystem.dll;$(Interop)/RebirthClient.Common.dll;$(Interop)/RebirthCommon.Package.dll;$(Interop)/__Generated.dll" Private="false" />
+  </ItemGroup>
+</Project>

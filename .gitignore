@@ -1,0 +1,12 @@
+bin/
+obj/
+out/
+ref/
+.vs/
+*.user
+*.log
+__pycache__/
+# Never commit game or loader files
+*.dll
+*.assets
+*.bundle

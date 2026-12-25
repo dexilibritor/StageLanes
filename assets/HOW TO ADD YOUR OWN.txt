@@ -1,0 +1,19 @@
+ADD YOUR OWN HIGHWAY
+
+1. Put a picture in this folder (PNG or JPG).
+2. In a song, press F6 until it appears.
+
+That is all. The file name is the highway's name, so "Galaxy.jpg" shows
+up as "Galaxy". You can add pictures while the game is running.
+To remove one, delete the picture.
+
+The mod darkens each picture so notes stay easy to read, matches the
+edge lights to its colors, and repeats it along the highway.
+
+TIPS
+  Tall pictures work best, for example 1080 x 1920. The top of the
+  picture is the far end of the highway.
+  Dark or simple pictures are easier to play on than busy ones.
+  Too dark or too bright? In
+  BepInEx\config\local.stagetour.highwaythemes.cfg change
+  PictureBrightness under [Custom Highways]. 1 is normal.

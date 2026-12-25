@@ -1,0 +1,48 @@
+HIGHWAY THEME ENGINE - MAKE YOUR OWN THEME
+
+1. Make a new text file in this folder ending in .cfg, for example
+   My Theme.cfg
+2. Paste this in, then change what you like:
+
+   [Theme]
+   Format = 1
+   Name = My Theme
+   BasedOn = Cinematic
+
+   [Board]
+   Tint = #102030
+
+   [EdgeLights]
+   LeftColor = #00FF88
+   RightColor = #0088FF
+
+3. In BepInEx\config\local.stagetour.highwaythemes.cfg set
+   Theme = My Theme
+
+BasedOn starts from another theme, so you only write what is different.
+Save during a song and the highway updates within about a second.
+
+RULES
+  One setting per line. Notes go on their own line, starting with #.
+  A blank or missing setting keeps the value from the theme below it.
+  Mistakes are skipped and explained in BepInEx\LogOutput.log.
+
+YOUR OWN BOARD IMAGE
+  Put a PNG in the Textures folder here and write
+    [Board]
+    Texture = my_board.png
+  A tall image works best, about 1024 x 2048. The top and bottom edges
+  should match, because it repeats. Tint multiplies the image; leave Tint
+  as #FFFFFF to see the image as drawn. Keep boards dark enough to read notes.
+
+REFLECTIONS
+  The image's transparency (alpha channel) says how strongly each spot
+  catches light: solid = shiny, clear = dull. An image without transparency
+  works too; its lighter parts then shine more.
+  Built-in images: obsidian.png, obsidian_rain.png, dark_glass.png, anodized.png
+
+EVERY SETTING, with its limits, is listed under the [Override...] headings in
+the main .cfg file. Built-in themes to copy from are in
+BepInEx\plugins\StageTourHighwayThemes\Themes
+
+SHARING: send the .cfg and any PNG it uses.
