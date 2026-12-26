@@ -11,7 +11,7 @@ using UnityEngine;
 
 namespace HighwayThemeEngine
 {
-    [BepInPlugin(Id, "Highway Theme Engine", "0.8.1")]
+    [BepInPlugin(Id, "Highway Theme Engine", "0.8.2")]
     public class Plugin : BasePlugin
     {
         public const string Id = "local.stagetour.highwaythemes";
@@ -105,11 +105,14 @@ namespace HighwayThemeEngine
             foreach (var m in new[] { "Board", "Rails", "Lines", "EdgeLights", "Sheen", "Reflections", "Animation" }) Modules[m] = f.Bind("Modules", m, true, "false = themes never change this part.");
             _pictureLight = f.Bind("Custom Highways", "PictureBrightness", 1f, "Brightness of your own pictures. 1 = darkened just enough to read notes easily, 2 = twice as bright. From 0.2 to 4.");
             _reflection = f.Bind("Surface", "ReflectionIntensity", 1f, "How shiny the highway is, in every theme. 0 = matte, 1 = as designed, 2 = double. Up to 3.");
-            _viewSheen = f.Bind("Surface", "ViewSheen", 0f, "Soft, even sheen that grows toward the far end of the highway. 0 = off: only the edge lights, held notes and buttons light the surface. 1 = on. Up to 3.");
+            _viewSheen = f.Bind("Surface", "ViewSheen", 0f, "Needs SmoothShading. Soft, even sheen that grows toward the far end of the highway. 0 = off: only the edge lights, held notes and buttons light the surface. 1 = on. Up to 3.");
             _sheenKey = f.Bind("Surface", "ViewSheenKey", "F7", "Switches ViewSheen off and on during a song, to compare. Blank = off.");
-            _hitLine = f.Bind("Surface", "HitLineGlow", 1f, "Glow of the buttons in the surface around the hit line. 0 = off, 1 = as designed. Up to 3.");
+            _hitLine = f.Bind("Surface", "HitLineGlow", 1f, "Needs SmoothShading. Glow of the buttons in the surface around the hit line. 0 = off, 1 = as designed. Up to 3.");
             _detail = f.Bind("Surface", "SurfaceDetail", 1f, "Visibility of the faint tone changes in the surface. 0 = plain, 1 = as designed. Up to 2.");
-            _smooth = f.Bind("Surface", "SmoothShading", true, "Draws the highway with finer dark shades, so soft light has no visible steps. false = the game's own format, without the widest reflections. Changing it takes effect from the next song.");
+            _smooth = f.Bind("Surface", "SmoothShading", false, "true = finer dark shades, plus the sheen (ViewSheen) and the glow of the buttons in the surface (HitLineGlow). It can make bright effects, such as the blue Stage Power glow, much too strong. false = the game's own format. Changing it takes effect from the next song.");
+            // Up to 0.8.1 this was on by default, and a saved setting outlives a new default. Turned off once; whoever turns it on again keeps it.
+            var made = f.Bind("General", "SettingsVersion", 0, "Used by the mod when it is updated. Leave it as it is.");
+            if (made.Value < 1) { if (_smooth.Value) { _smooth.Value = false; Plugin.L.LogInfo("SmoothShading is now off by default, because it made bright effects too strong. You can turn it on again in the settings."); } made.Value = 1; }
             _mark = Path.Combine(_userDir, "smooth shading test.tmp");
             if (File.Exists(_mark)) { _smooth.Value = false; Mark(false); Plugin.L.LogWarning("The game closed while the highway picture was being changed, so SmoothShading was turned off."); }
             _topFade = f.Bind("Surface", "TopFade", 1f, "Softness of the fade at the far end. 0 = the game's own short fade, 1 = slightly longer, 2 = longer still. Higher means notes become clear a little later.");
@@ -189,6 +192,7 @@ namespace HighwayThemeEngine
 
         static void ToggleSheen()
         {
+            if (_viewSheen.Value <= 0 && !SmoothShading) { Load(false); Announce = _showName.Value; Caption = "Sheen needs SmoothShading"; Plugin.L.LogInfo("The sheen needs SmoothShading = true in the settings, from the next song on."); return; }
             if (_viewSheen.Value > 0) { _sheenWas = _viewSheen.Value; _viewSheen.Value = 0; } else _viewSheen.Value = _sheenWas;
             Load(false); Announce = _showName.Value; Caption = _viewSheen.Value > 0 ? "Sheen on" : "Sheen off"; Plugin.L.LogInfo(Caption);
         }

@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.8.2
+- `SmoothShading` is now off by default. It could make bright effects, such as the blue Stage Power glow beside the highway, far too strong and distracting.
+- When you update, it is turned off once in your existing settings. You can turn it on again under `[Surface]`.
+- The sheen (F7) and the glow of the buttons in the surface need `SmoothShading`. F7 now says so instead of doing nothing.
+
 ## 0.8.1
 - Fixed: `Flow` and `ColorShift` did not move the colors of the neon tubes.
 - Fixed: blends of several colors could show the wrong colors at the ends of a tube.

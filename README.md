@@ -90,7 +90,7 @@ To update, extract the new version over the old one. To use your own build, repl
 | Key | What it does |
 |---|---|
 | F6 / F4 | Next / previous highway. Your choice is remembered. |
-| F7 | Soft sheen toward the far end, on or off |
+| F7 | Soft sheen toward the far end, on or off (needs `SmoothShading`) |
 | F8 | Neon tubes on or off |
 | F5 | Read settings and theme files again |
 
@@ -106,10 +106,10 @@ Edit `BepInEx\config\local.stagetour.highwaythemes.cfg`, created on the first la
 | `Favorites` | Built-in highways the keys switch between. Blank = all. Your pictures are always included. |
 | `PictureBrightness` | Brightness of your own pictures |
 | `ReflectionIntensity` | Overall shine. 0 = matte |
-| `ViewSheen` | Sheen that grows toward the far end. 0 = off |
-| `HitLineGlow` | Glow of the buttons in the surface |
+| `ViewSheen` | Sheen that grows toward the far end. 0 = off. Needs `SmoothShading` |
+| `HitLineGlow` | Glow of the buttons in the surface. Needs `SmoothShading` |
 | `TopFade` | Softness of the far end. 0 = the game's own |
-| `SmoothShading` | Finer dark shades, so soft light has no visible steps |
+| `SmoothShading` | Off by default. `true` = finer dark shades, the sheen and the glow of the buttons in the surface, but bright effects such as the blue Stage Power glow can become much too strong. Takes effect from the next song |
 | `ReduceMotion` | Turns off all movement |
 
 For full control over colors, lines and lights, write a theme file. [How to make a theme](assets/HOW%20TO%20MAKE%20A%20THEME.txt) explains it.
